@@ -10,17 +10,19 @@
 
   <style>
     :root {
+      --secondary: rgb(18, 36, 36);
       --bg: #f6f6f7;
       --surface: #ffffff;
-      --surface-hover: #fbfbfc;
+      --surface-hover: rgba(18, 36, 36, 0.04);
       --text: #111113;
       --muted: #6c6c75;
       --border: rgba(17, 17, 19, 0.09);
-      --border-hover: rgba(17, 17, 19, 0.22);
-      --crosshair: rgba(17, 17, 19, 0.08);
+      --border-hover: rgba(18, 36, 36, 0.3);
+      --crosshair: rgba(18, 36, 36, 0.09);
+      --guide: rgba(18, 36, 36, 0.2);
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-      --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.05);
-      --selection: rgba(128, 128, 128, 0.22);
+      --shadow-hover: 0 6px 16px rgba(18, 36, 36, 0.08);
+      --selection: rgba(18, 36, 36, 0.16);
       --selection-text: inherit;
       --logo-filter: invert(1);
     }
@@ -29,15 +31,16 @@
       :root {
         --bg: #0b0b0d;
         --surface: #141417;
-        --surface-hover: #19191d;
+        --surface-hover: rgb(18, 36, 36);
         --text: #f4f4f6;
         --muted: #8e8e98;
         --border: rgba(255, 255, 255, 0.09);
-        --border-hover: rgba(255, 255, 255, 0.22);
+        --border-hover: rgba(143, 185, 185, 0.28);
         --crosshair: rgba(255, 255, 255, 0.08);
+        --guide: rgba(143, 185, 185, 0.22);
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
         --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.45);
-        --selection: rgba(255, 255, 255, 0.18);
+        --selection: rgb(18, 36, 36);
         --logo-filter: none;
       }
     }
@@ -101,6 +104,186 @@
       }
     }
 
+    /* --- Constructive Logo Intro --- */
+    .intro-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-frame {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: top left;
+      will-change: transform;
+    }
+
+    /* Four-sided architectural drafting guides */
+    .intro-guide {
+      position: absolute;
+      background: var(--guide);
+      pointer-events: none;
+      transition:
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease;
+    }
+
+    .intro-guide.top {
+      top: -14px;
+      left: -26px;
+      right: -26px;
+      height: 1px;
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    .intro-guide.bottom {
+      bottom: -14px;
+      left: -26px;
+      right: -26px;
+      height: 1px;
+      transform: scaleX(0);
+      transform-origin: right;
+    }
+
+    .intro-guide.left {
+      left: -14px;
+      top: -26px;
+      bottom: -26px;
+      width: 1px;
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+
+    .intro-guide.right {
+      right: -14px;
+      top: -26px;
+      bottom: -26px;
+      width: 1px;
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+
+    .intro-stage.is-building .intro-guide.top,
+    .intro-stage.is-building .intro-guide.bottom {
+      transform: scaleX(1);
+    }
+
+    .intro-stage.is-building .intro-guide.left,
+    .intro-stage.is-building .intro-guide.right {
+      transform: scaleY(1);
+    }
+
+    .intro-stage.is-docking .intro-guide {
+      opacity: 0;
+    }
+
+    .intro-logo-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .intro-logo-svg {
+      display: block;
+      height: clamp(36px, 6.5vw, 50px);
+      width: auto;
+      overflow: visible;
+    }
+
+    /* Clean per-glyph hairline-to-ink construction */
+    .intro-logo-svg .v-shape {
+      fill: currentColor;
+      fill-opacity: 0;
+      stroke: currentColor;
+      stroke-opacity: 0.45;
+      stroke-width: 0.6px;
+      vector-effect: non-scaling-stroke;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform: translateY(var(--shift-y, 4px));
+      will-change: stroke-dashoffset, fill-opacity, stroke-opacity, transform;
+    }
+
+    .intro-stage.is-building .intro-logo-svg .v-shape {
+      stroke-dashoffset: 0 !important;
+      fill-opacity: 1;
+      stroke-opacity: 0;
+      transform: translateY(0);
+      transition:
+        stroke-dashoffset 0.72s cubic-bezier(0.25, 0.1, 0.25, 1) var(--d, 0ms),
+        transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms),
+        fill-opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d, 0ms) + 210ms),
+        stroke-opacity 0.38s ease calc(var(--d, 0ms) + 340ms);
+    }
+
+    /* Fallback image animation if CORS blocks inline fetch */
+    .intro-logo-fallback {
+      display: block;
+      height: clamp(36px, 6.5vw, 50px);
+      width: auto;
+      filter: var(--logo-filter);
+      clip-path: inset(0 100% 0 0);
+      opacity: 0;
+      transform: translateY(6px);
+      will-change: clip-path, transform, opacity;
+    }
+
+    .intro-stage.is-building .intro-logo-fallback {
+      transition:
+        clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+        opacity 0.55s ease 0.1s;
+      clip-path: inset(0 0% 0 0);
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Hide page content until intro docks */
+    body.intro-active .brand-logo {
+      opacity: 0;
+    }
+
+    body.intro-active .handle,
+    body.intro-active ul li {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    body.intro-reveal .handle {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.intro-reveal ul li {
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity 0.48s ease calc(var(--i) * 38ms),
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 38ms);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-stage {
+        display: none !important;
+      }
+      body.intro-active .brand-logo,
+      body.intro-active .handle,
+      body.intro-active ul li {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    /* --- Main Layout --- */
     main {
       position: relative;
       z-index: 1;
@@ -116,6 +299,23 @@
       gap: 1.25rem;
       margin-bottom: 1.4rem;
       padding: 0 0.25rem;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: opacity 0.16s ease;
+    }
+
+    .brand-link:hover {
+      opacity: 0.78;
+    }
+
+    .brand-link:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 4px;
     }
 
     .brand-logo {
@@ -152,7 +352,7 @@
       gap: 0.45rem;
     }
 
-    a {
+    ul a {
       display: flex;
       align-items: center;
       gap: 0.875rem;
@@ -174,19 +374,19 @@
         transform 0.16s ease;
     }
 
-    a:hover {
+    ul a:hover {
       background: var(--surface-hover);
       border-color: var(--border-hover);
       box-shadow: var(--shadow-hover);
       transform: translateY(-1px);
     }
 
-    a:active {
+    ul a:active {
       transform: translateY(0);
     }
 
-    a:focus-visible {
-      outline: 2px solid var(--muted);
+    ul a:focus-visible {
+      outline: 2px solid var(--secondary);
       outline-offset: 3px;
     }
 
@@ -202,7 +402,7 @@
       transition: opacity 0.16s ease;
     }
 
-    a:hover .icon {
+    ul a:hover .icon {
       opacity: 1;
     }
 
@@ -220,7 +420,7 @@
       transition: opacity 0.16s ease, transform 0.16s ease;
     }
 
-    a:hover .arrow {
+    ul a:hover .arrow {
       opacity: 1;
       transform: translate(1.5px, -1.5px);
     }
@@ -243,7 +443,7 @@
         gap: 0.6rem;
       }
 
-      a {
+      ul a {
         min-height: 54px;
         padding: 0.9rem 1rem;
         font-size: 1rem;
@@ -258,25 +458,43 @@
   </style>
 </head>
 
-<body>
+<body class="intro-active">
   <div class="crosshair-x" aria-hidden="true"></div>
   <div class="crosshair-y" aria-hidden="true"></div>
+
+  <!-- Constructive Intro Stage -->
+  <div class="intro-stage" aria-hidden="true">
+    <div class="intro-frame">
+      <span class="intro-guide top"></span>
+      <span class="intro-guide bottom"></span>
+      <span class="intro-guide left"></span>
+      <span class="intro-guide right"></span>
+      <div class="intro-logo-wrap"></div>
+    </div>
+  </div>
 
   <main>
     <header>
       <h1>
-        <span class="sr-only">Ayaan Ahmed</span>
-        <img
-          class="brand-logo"
-          src="https://res.cloudinary.com/ayaanahmed/image/upload/v1769144180/ayaan-ahmed-logo_pqauyp.svg"
-          alt="Ayaan Ahmed"
-        />
+        <a
+          class="brand-link"
+          href="https://ayaanahmed.org"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Ayaan Ahmed — Personal Website"
+        >
+          <img
+            class="brand-logo"
+            src="https://res.cloudinary.com/ayaanahmed/image/upload/v1769144180/ayaan-ahmed-logo_pqauyp.svg"
+            alt="Ayaan Ahmed"
+          />
+        </a>
       </h1>
       <span class="handle">@ayaanahmedstudios</span>
     </header>
 
     <ul>
-      <li>
+      <li style="--i: 0">
         <a href="https://ayaanahmed.org" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 3.8 9.5 14.5 14.5 0 0 1-3.8 9.5 14.5 14.5 0 0 1-3.8-9.5 14.5 14.5 0 0 1 3.8-9.5z"/></svg>
@@ -286,7 +504,7 @@
         </a>
       </li>
 
-      <li>
+      <li style="--i: 1">
         <a href="https://www.linkedin.com/in/ayaanahmedstudios" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/></svg>
@@ -296,7 +514,7 @@
         </a>
       </li>
 
-      <li>
+      <li style="--i: 2">
         <a href="https://instagram.com/ayaanahmedstudios" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.8 2H16.2C19.4 2 22 4.6 22 7.8V16.2A5.8 5.8 0 0 1 16.2 22H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2M7.6 4A3.6 3.6 0 0 0 4 7.6V16.4C4 18.39 5.61 20 7.6 20H16.4A3.6 3.6 0 0 0 20 16.4V7.6C20 5.61 18.39 4 16.4 4H7.6M17.25 5.5A1.25 1.25 0 0 1 18.5 6.75A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75A1.25 1.25 0 0 1 17.25 5.5M12 7A5 5 0 0 1 17 12A5 5 0 0 1 12 17A5 5 0 0 1 7 12A5 5 0 0 1 12 7M12 9A3 3 0 0 0 9 12A3 3 0 0 0 12 15A3 3 0 0 0 15 12A3 3 0 0 0 12 9Z"/></svg>
@@ -306,7 +524,7 @@
         </a>
       </li>
 
-      <li>
+      <li style="--i: 3">
         <a href="https://youtube.com/@ayaanahmedstudios" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.19A3.02 3.02 0 0 0 21.38 4.06C19.5 3.55 12 3.55 12 3.55C12 3.55 4.5 3.55 2.62 4.06A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12C0 12 0 15.93 .5 17.81A3.02 3.02 0 0 0 2.62 19.94C4.5 20.45 12 20.45 12 20.45C12 20.45 19.5 20.45 21.38 19.94A3.02 3.02 0 0 0 23.5 17.81C24 15.93 24 12 24 12C24 12 24 8.07 23.5 6.19M9.55 15.57V8.43L15.82 12L9.55 15.57Z"/></svg>
@@ -316,7 +534,7 @@
         </a>
       </li>
 
-      <li>
+      <li style="--i: 4">
         <a href="https://x.com/ayaanstudios" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.46 6C21.69 6.35 20.86 6.58 20 6.69C20.88 6.16 21.56 5.32 21.88 4.31C21.05 4.81 20.13 5.16 19.16 5.36C18.37 4.5 17.26 4 16 4C13.65 4 11.73 5.92 11.73 8.29C11.73 8.63 11.77 8.96 11.84 9.27C8.28 9.09 5.11 7.38 3 4.79C2.63 5.42 2.42 6.16 2.42 6.94C2.42 8.43 3.17 9.75 4.33 10.5C3.62 10.5 2.96 10.3 2.38 10V10.03C2.38 12.11 3.86 13.85 5.82 14.24C5.46 14.34 5.08 14.39 4.69 14.39C4.42 14.39 4.15 14.36 3.89 14.31C4.43 16 6 17.26 7.89 17.29C6.43 18.45 4.58 19.13 2.56 19.13C2.22 19.13 1.88 19.11 1.54 19.07C3.44 20.29 5.7 21 8.12 21C16 21 20.33 14.46 20.33 8.79C20.33 8.6 20.33 8.42 20.32 8.23C21.16 7.63 21.88 6.87 22.46 6Z"/></svg>
@@ -326,7 +544,7 @@
         </a>
       </li>
 
-      <li>
+      <li style="--i: 5">
         <a href="https://www.behance.net/ayaanahmedstudios/" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 7H15V5.5H22V7M10.2 11.4C11.1 10.9 11.6 10.1 11.6 9C11.6 6.8 10 5.5 7.4 5.5H2V18.5H7.6C10.4 18.5 12.2 17.1 12.2 14.7C12.2 13.1 11.4 11.9 10.2 11.4M4.8 7.8H7C8.2 7.8 8.9 8.3 8.9 9.3C8.9 10.3 8.1 10.8 7 10.8H4.8V7.8M7.2 16.2H4.8V12.8H7.3C8.6 12.8 9.4 13.4 9.4 14.5C9.4 15.7 8.5 16.2 7.2 16.2M18.6 8.8C15.6 8.8 13.7 10.9 13.7 13.8C13.7 16.9 15.6 18.8 18.6 18.8C20.8 18.8 22.3 17.7 22.9 15.8H20.5C20.2 16.5 19.5 16.9 18.7 16.9C17.2 16.9 16.3 16 16.2 14.5H23C23.1 11.2 21.5 8.8 18.6 8.8M16.3 12.8C16.5 11.5 17.3 10.7 18.6 10.7C19.8 10.7 20.6 11.5 20.7 12.8H16.3Z"/></svg>
@@ -336,7 +554,7 @@
         </a>
       </li>
 
-      <li>
+      <li style="--i: 6">
         <a href="https://dribbble.com/ayaanahmedstudios" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2M18.6 6.61C19.77 8.03 20.47 9.83 20.5 11.8C20.22 11.74 17.45 11.18 14.66 11.53C14.6 11.39 14.54 11.24 14.48 11.1C14.31 10.7 14.13 10.3 13.94 9.91C17.03 8.65 18.47 6.84 18.6 6.61M12 3.52C14.16 3.52 16.13 4.33 17.63 5.65C17.52 5.81 16.22 7.5 13.25 8.61C11.88 6.1 10.36 4.05 10.12 3.74C10.73 3.6 11.36 3.52 12 3.52M8.45 4.3C8.68 4.6 10.17 6.65 11.55 9.11C7.64 10.15 4.2 10.13 3.83 10.12C4.37 7.53 6.12 5.38 8.45 4.3M3.5 12.01C3.5 11.92 3.5 11.83 3.51 11.75C3.87 11.76 7.93 11.81 12.1 10.56C12.34 11.03 12.57 11.51 12.78 11.99C12.67 12.02 12.56 12.06 12.45 12.09C8.06 13.51 5.73 17.38 5.54 17.71C4.27 16.21 3.5 14.2 3.5 12.01M12 20.5C10.03 20.5 8.21 19.83 6.76 18.71C6.91 18.41 8.64 15.07 13.41 13.41C13.43 13.4 13.45 13.4 13.47 13.39C14.66 16.47 15.15 19.05 15.28 19.84C14.26 20.27 13.15 20.5 12 20.5M16.75 19.07C16.66 18.52 16.21 16.06 15.11 13.02C17.74 12.6 20.04 13.29 20.33 13.38C19.96 15.86 18.63 17.88 16.75 19.07Z"/></svg>
@@ -346,7 +564,7 @@
         </a>
       </li>
 
-      <li>
+      <li style="--i: 7">
         <a href="https://cal.com/ayaanahmed" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4H18V2H16V4H8V2H6V4H5C3.89 4 3 4.9 3 6V20C3 21.1 3.89 22 5 22H19C20.1 22 21 21.1 21 20V6C21 4.9 20.1 4 19 4M19 20H5V10H19V20M19 8H5V6H19V8M7 12H12V17H7V12Z"/></svg>
@@ -356,7 +574,7 @@
         </a>
       </li>
 
-      <li>
+      <li style="--i: 8">
         <a href="https://medium.com/@ayaanahmedstudios" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.21 6.75A.71.71 0 0 0 3.98 6.16L2.27 4.1V3.8H7.58L11.68 12.8L15.29 3.8H20.35V4.1L18.89 5.5A.43.43 0 0 0 18.73 5.91V16.19A.43.43 0 0 0 18.89 16.6L20.32 18V18.3H13.15V18L14.63 16.57C14.78 16.42 14.78 16.38 14.78 16.16V7.85L10.67 18.27H10.12L5.34 7.85V14.84A.97.97 0 0 0 5.6 15.63L7.52 17.96V18.26H2.07V17.96L3.99 15.63A.94.94 0 0 0 4.21 14.84V6.75Z"/></svg>
@@ -366,7 +584,7 @@
         </a>
       </li>
 
-      <li>
+      <li style="--i: 9">
         <a href="https://www.pinterest.com/ayaanahmed4real" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.04 21.54C10 21.83 10.97 22 12 22A10 10 0 0 0 22 12A10 10 0 0 0 12 2A10 10 0 0 0 2 12C2 16.25 4.67 19.9 8.44 21.34C8.35 20.56 8.26 19.27 8.44 18.38L9.59 13.44C9.59 13.44 9.3 12.86 9.3 11.94C9.3 10.56 10.16 9.53 11.14 9.53C12 9.53 12.4 10.16 12.4 10.97C12.4 11.83 11.83 13.06 11.54 14.24C11.37 15.22 12.06 16.08 13.06 16.08C14.84 16.08 16.22 14.18 16.22 11.5C16.22 9.1 14.5 7.46 12.03 7.46C9.21 7.46 7.55 9.56 7.55 11.77C7.55 12.63 7.83 13.5 8.29 14.07C8.38 14.13 8.38 14.21 8.35 14.36L8.06 15.45C8.06 15.62 7.95 15.68 7.78 15.56C6.5 15 5.76 13.18 5.76 11.71C5.76 8.55 8 5.68 12.32 5.68C15.76 5.68 18.44 8.15 18.44 11.43C18.44 14.87 16.31 17.63 13.26 17.63C12.29 17.63 11.34 17.11 11 16.5L10.33 18.87C10.1 19.73 9.47 20.88 9.04 21.57V21.54Z"/></svg>
@@ -376,7 +594,7 @@
         </a>
       </li>
 
-      <li>
+      <li style="--i: 10">
         <a href="https://rgd.ca/members/profile/ayaanahmed" target="_blank" rel="noopener noreferrer">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
@@ -389,6 +607,181 @@
   </main>
 
   <script>
+    /* Constructive Vector Logo Intro + FLIP Dock */
+    (() => {
+      const stage = document.querySelector(".intro-stage");
+      const frame = document.querySelector(".intro-frame");
+      const wrap = document.querySelector(".intro-logo-wrap");
+      const targetLogo = document.querySelector(".brand-logo");
+      const LOGO_URL = targetLogo.src;
+
+      if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.body.classList.remove("intro-active");
+        stage?.remove();
+        return;
+      }
+
+      const waitForTarget = () => {
+        if (targetLogo.complete && targetLogo.naturalWidth > 0) return Promise.resolve();
+        return new Promise((resolve) => {
+          targetLogo.addEventListener("load", resolve, { once: true });
+          targetLogo.addEventListener("error", resolve, { once: true });
+          setTimeout(resolve, 1500);
+        });
+      };
+
+      const alignGuidesToInk = (shapes) => {
+        const frameRect = frame.getBoundingClientRect();
+        let minL = Infinity, maxR = -Infinity, minT = Infinity, maxB = -Infinity;
+
+        shapes.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 && r.height === 0) return;
+          if (r.left < minL) minL = r.left;
+          if (r.right > maxR) maxR = r.right;
+          if (r.top < minT) minT = r.top;
+          if (r.bottom > maxB) maxB = r.bottom;
+        });
+
+        if (!isFinite(minL)) return;
+
+        const pad = 14;
+        const overhang = 12;
+        const opticalOffsetX = 4; // Shifts guides right so logo sits slightly left within the grid
+
+        const topY = (minT - frameRect.top) - pad;
+        const bottomY = (maxB - frameRect.top) + pad;
+        const leftX = (minL - frameRect.left) - pad + opticalOffsetX;
+        const rightX = (maxR - frameRect.left) + pad + opticalOffsetX;
+
+        const gTop = frame.querySelector(".intro-guide.top");
+        const gBottom = frame.querySelector(".intro-guide.bottom");
+        const gLeft = frame.querySelector(".intro-guide.left");
+        const gRight = frame.querySelector(".intro-guide.right");
+
+        gTop.style.top = `${topY}px`;
+        gTop.style.left = `${leftX - overhang}px`;
+        gTop.style.width = `${(rightX - leftX) + overhang * 2}px`;
+        gTop.style.right = "auto";
+
+        gBottom.style.top = `${bottomY}px`;
+        gBottom.style.bottom = "auto";
+        gBottom.style.left = `${leftX - overhang}px`;
+        gBottom.style.width = `${(rightX - leftX) + overhang * 2}px`;
+        gBottom.style.right = "auto";
+
+        gLeft.style.left = `${leftX}px`;
+        gLeft.style.top = `${topY - overhang}px`;
+        gLeft.style.height = `${(bottomY - topY) + overhang * 2}px`;
+        gLeft.style.bottom = "auto";
+
+        gRight.style.left = `${rightX}px`;
+        gRight.style.right = "auto";
+        gRight.style.top = `${topY - overhang}px`;
+        gRight.style.height = `${(bottomY - topY) + overhang * 2}px`;
+        gRight.style.bottom = "auto";
+      };
+
+      const loadInlineSvg = async () => {
+        try {
+          const res = await fetch(LOGO_URL, { mode: "cors" });
+          if (!res.ok) throw new Error("Fetch failed");
+          const text = await res.text();
+          const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+          const svg = doc.querySelector("svg");
+          if (!svg) throw new Error("Invalid SVG");
+
+          svg.classList.add("intro-logo-svg");
+          svg.removeAttribute("width");
+          svg.removeAttribute("height");
+          wrap.appendChild(svg);
+
+          const shapes = [...svg.querySelectorAll("path, polygon, rect, circle, ellipse, line, polyline")];
+          if (!shapes.length) throw new Error("No vector shapes");
+
+          // Measure tight ink bounds before applying baseline shift so the 4 guides sit dead-center
+          alignGuidesToInk(shapes);
+
+          // Scale baseline rise proportionally to the SVG's internal viewBox
+          const vb = svg.viewBox?.baseVal;
+          const shiftY = vb && vb.height ? +(vb.height * 0.14).toFixed(2) : 4;
+          svg.style.setProperty("--shift-y", `${shiftY}px`);
+
+          // Sort shapes left-to-right for a clean typographic wave
+          shapes.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+
+          const stepDelay = Math.min(48, 380 / Math.max(shapes.length, 1));
+          shapes.forEach((el, i) => {
+            el.classList.add("v-shape");
+            el.removeAttribute("fill");
+            el.removeAttribute("stroke");
+            try {
+              const len = el.getTotalLength();
+              el.style.strokeDasharray = len;
+              el.style.strokeDashoffset = len;
+            } catch {
+              el.style.strokeDasharray = 400;
+              el.style.strokeDashoffset = 400;
+            }
+            el.style.setProperty("--d", `${Math.round(i * stepDelay)}ms`);
+          });
+
+          return { el: svg, isVector: true, totalStagger: shapes.length * stepDelay };
+        } catch {
+          const img = document.createElement("img");
+          img.src = LOGO_URL;
+          img.alt = "";
+          img.className = "intro-logo-fallback";
+          wrap.appendChild(img);
+          await new Promise((r) => {
+            if (img.complete) return r();
+            img.addEventListener("load", r, { once: true });
+            img.addEventListener("error", r, { once: true });
+            setTimeout(r, 1200);
+          });
+          return { el: img, isVector: false, totalStagger: 0 };
+        }
+      };
+
+      Promise.all([loadInlineSvg(), waitForTarget()]).then(([hero]) => {
+        // Commit initial stroke-dashoffset & transform state
+        hero.el.getBoundingClientRect();
+
+        // Phase 1: Four-sided guides + per-glyph hairline-to-ink wave
+        requestAnimationFrame(() => {
+          stage.classList.add("is-building");
+        });
+
+        // Phase 2: Dock into header using FLIP once the last glyph settles
+        const dockStart = hero.isVector ? Math.round(hero.totalStagger + 820) : 1020;
+        setTimeout(() => {
+          stage.classList.add("is-docking");
+
+          const fromRect = hero.el.getBoundingClientRect();
+          const toRect = targetLogo.getBoundingClientRect();
+
+          const dx = toRect.left - fromRect.left;
+          const dy = toRect.top - fromRect.top;
+          const scale = toRect.width / fromRect.width;
+
+          frame.style.transition = "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)";
+          frame.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+
+          // Phase 3: Stagger-reveal handle and links
+          setTimeout(() => {
+            document.body.classList.add("intro-reveal");
+          }, 220);
+
+          // Phase 4: Swap to real header logo and clean up
+          setTimeout(() => {
+            document.body.classList.remove("intro-active", "intro-reveal");
+            stage.remove();
+          }, 760);
+        }, dockStart);
+      });
+    })();
+
+    /* Cursor-tracking crosshairs */
     (() => {
       if (window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
 
